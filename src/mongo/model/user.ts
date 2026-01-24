@@ -88,7 +88,12 @@ const userSchema = new Schema<IUserData>(
 
     ratings: { type: Number, default: 0 },
 
-    reviews: { type: [String], default: [] },
+    reviews: [{
+      reviewerId: { type: String, required: true },
+      comment: { type: String, required: true },
+      rating: { type: Number, required: true },
+      date: { type: Date, default: Date.now },
+    }],
   },
   {
     timestamps: true,
