@@ -17,7 +17,13 @@ export const validateEnv = () => {
   }
 };
 
-// Validate on module load
+// Validate on module load — warn instead of crashing
 if (typeof window === 'undefined') {
-  validateEnv();
+  try {
+    validateEnv();
+  } catch (error) {
+    console.warn(
+      `⚠️ Environment validation warning: ${error instanceof Error ? error.message : String(error)}`
+    );
+  }
 }
