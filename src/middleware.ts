@@ -1,4 +1,4 @@
-import { clerkMiddleware } from '@clerk/nextjs/server';
+import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
@@ -11,10 +11,24 @@ const corsHeaders = {
   'Access-Control-Max-Age': '86400',
 };
 
-export default clerkMiddleware((auth, req: NextRequest) => {
+const isPublicRoute = createRouteMatcher([
+  '/',
+  '/sign-in(.*)',
+  '/sign-up(.*)',
+  '/privacy',
+  '/terms',
+  '/api/health(.*)',
+]);
+
+export default clerkMiddleware(async (auth, req: NextRequest) => {
   // Handle CORS preflight requests
   if (req.method === 'OPTIONS') {
     return new NextResponse(null, { status: 200, headers: corsHeaders });
+  }
+
+  // Protect non-public routes
+  if (!isPublicRoute(req)) {
+    await auth.protect();
   }
 
   // Add CORS headers to all responses
