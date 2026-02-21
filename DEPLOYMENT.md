@@ -63,6 +63,7 @@ curl http://localhost:3000/api/health
 - Logs: `docker-compose logs -f`
 - Database backup: `bun run backup:create`
 
+
 ## Scaling
 
 For high traffic:
