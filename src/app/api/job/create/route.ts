@@ -1,29 +1,40 @@
-// /app/api/job/create/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
-import connectDB from "@/mongo/db";
+import { connectDB } from "@/lib/db";
 import Job from "@/mongo/model/jobschema";
 import UserData from "@/mongo/model/user";
 import { v4 as uuidv4 } from 'uuid';
+import { validateRequest, schemas } from '@/lib/validation';
+import { ApiErrorHandler } from '@/lib/api-response';
+import { logger } from '@/lib/logger';
+import { apiRateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
+    // Rate limiting
+    const rateLimitResult = await apiRateLimit(req);
+    if (rateLimitResult) return rateLimitResult;
+
     const { userId } = await auth();
     if (!userId) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return ApiErrorHandler.unauthorized();
     }
 
+    // Validate request body
+    const validation = await validateRequest(req, schemas.jobCreate);
+    if (!validation.success) {
+      return validation.response;
+    }
+
+    const body = validation.data;
     await connectDB();
-    const body = await req.json();
 
-    const requiredFields = ["title", "description", "category", "budget", "deadline"];
-    for (const field of requiredFields) {
-      if (!body[field]) {
-        return NextResponse.json({ success: false, message: `${field} is required.` }, { status: 400 });
-      }
+    // Verify user is a client
+    const user = await UserData.findOne({ userId, role: 'client' });
+    if (!user) {
+      return ApiErrorHandler.forbidden('Only clients can create jobs');
     }
 
-    // Create the job
     const job = await Job.create({
       jobId: uuidv4(),
       title: body.title,
@@ -36,15 +47,16 @@ export async function POST(req: NextRequest) {
       resources: body.resources || [],
     });
 
-    
     await UserData.findOneAndUpdate(
       { userId },
-      { $push: { jobsPosted: job.jobId.toString() } }
+      { $push: { jobsPosted: job.jobId } }
     );
 
-    return NextResponse.json({ success: true, data: job });
+    logger.info('Job created successfully', { jobId: job.jobId, clientId: userId });
+    return ApiErrorHandler.success(job, 'Job created successfully');
+    
   } catch (error) {
-    console.error("Job creation error:", error);
-    return NextResponse.json({ success: false, message: "Internal Server Error" }, { status: 500 });
+    logger.apiError('/api/job/create', error as Error, undefined, { endpoint: 'job-create' });
+    return ApiErrorHandler.internalError('Job creation failed');
   }
 }

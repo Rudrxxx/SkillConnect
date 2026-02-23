@@ -9,6 +9,8 @@ import PersonIcon from '@mui/icons-material/Person';
 import BusinessIcon from '@mui/icons-material/Business';
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import Image from 'next/image';
+import Link from 'next/link';
+import { LOGO_URL } from '@/lib/constants';
 
 export default function OnboardingPage() {
   const { user } = useUser();
@@ -104,7 +106,26 @@ export default function OnboardingPage() {
 
   return (
     <main className="h-screen bg-gradient-to-br from-slate-50 to-blue-50 overflow-hidden">
-      <div className="flex h-screen">
+      {/* Top Navbar with Logo */}
+      <div className="absolute top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+          <Link href="/" className="flex items-center gap-3 hover:opacity-80 transition-opacity w-fit">
+            <Image
+              src={LOGO_URL}
+              alt="SkillConnect Logo"
+              width={40}
+              height={40}
+              className="rounded-lg"
+            />
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">SkillConnect</h1>
+              <p className="text-xs text-gray-500">Professional Freelance Network</p>
+            </div>
+          </Link>
+        </div>
+      </div>
+
+      <div className="flex h-screen pt-20">
         {/* Left Side - Image */}
         <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-600/20 z-10"></div>
@@ -130,7 +151,7 @@ export default function OnboardingPage() {
                   <h1 className="text-2xl font-bold text-gray-900">Welcome!</h1>
                   <p className="text-sm text-gray-600">Choose your role to get started</p>
                 </div>
-                
+
                 <div className="space-y-3">
                   <button
                     onClick={() => setRole('freelancer')}
@@ -141,7 +162,7 @@ export default function OnboardingPage() {
                       <span className="text-base">I&apos;m looking for Freelance Work</span>
                     </div>
                   </button>
-                  
+
                   <button
                     onClick={() => setRole('client')}
                     className="w-full group relative overflow-hidden bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
@@ -162,8 +183,8 @@ export default function OnboardingPage() {
                     {role === 'freelancer' ? 'Freelancer Profile' : 'Client Profile'}
                   </h2>
                   <p className="text-sm text-gray-600">
-                    {role === 'freelancer' 
-                      ? 'Tell us about your skills and experience' 
+                    {role === 'freelancer'
+                      ? 'Tell us about your skills and experience'
                       : 'Set up your company profile'
                     }
                   </p>
@@ -190,7 +211,7 @@ export default function OnboardingPage() {
                         required
                       />
                     </div>
-                    
+
                     <div className="space-y-1">
                       <label className="block text-xs font-semibold text-gray-700">Last Name</label>
                       <input
@@ -273,7 +294,7 @@ export default function OnboardingPage() {
                             Add Portfolio Item
                           </button>
                         </div>
-                        
+
                         {portfolio.length > 0 && (
                           <div className="space-y-1 max-h-32 overflow-y-auto">
                             <h4 className="text-xs font-medium text-gray-700">Your Portfolio:</h4>
@@ -335,7 +356,7 @@ export default function OnboardingPage() {
                     <ArrowLeftIcon style={{ fontSize: '18px' }} />
                     Change Role
                   </button>
-                  
+
                   <button
                     onClick={handleSubmit}
                     disabled={isSubmitting}
@@ -351,7 +372,7 @@ export default function OnboardingPage() {
                     )}
                   </button>
                 </div>
-                 {/* Terms and Conditions */}
+                {/* Terms and Conditions */}
                 <div className="py-2 border-t border-gray-200">
                   <p className="text-xs text-gray-500 text-center">
                     By registering, you have accepted our{' '}

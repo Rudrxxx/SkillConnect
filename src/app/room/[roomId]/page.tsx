@@ -40,7 +40,7 @@ export default function RoomPage() {
       fetch(`/api/room/${roomId}`)
         .then((res) => res.json())
         .then((data) => {
-          console.log("Fetched room data:", data);
+          // Fetched room data
           setMessages(data?.messages || []);
           setLoading(false);
         })
@@ -130,7 +130,7 @@ export default function RoomPage() {
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
-              <BackButton/>
+              <BackButton />
               <div>
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
@@ -184,13 +184,12 @@ export default function RoomPage() {
         ) : (
           messages.map((msg, index) => {
             const isCurrentUser = msg.senderId === user?.id;
-            
+
             return (
               <div
                 key={msg._id || index}
-                className={`flex ${
-                  isCurrentUser ? "justify-end" : "justify-start"
-                }`}
+                className={`flex ${isCurrentUser ? "justify-end" : "justify-start"
+                  }`}
               >
                 <div className={`flex max-w-xs lg:max-w-md ${isCurrentUser ? 'flex-row-reverse' : 'flex-row'} items-end space-x-2`}>
                   {!isCurrentUser && (
@@ -201,13 +200,12 @@ export default function RoomPage() {
                     </div>
                   )}
                   <div
-                    className={`px-4 py-3 rounded-2xl ${
-                      isCurrentUser
+                    className={`px-4 py-3 rounded-2xl ${isCurrentUser
                         ? "bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-br-md"
                         : "bg-white text-slate-900 shadow-sm border border-slate-200 rounded-bl-md"
-                    }`}
+                      }`}
                   >
-                    
+
                     <p className="text-sm leading-relaxed">{msg.message}</p>
                     <div className="flex items-center justify-end mt-2">
                       <span className={`text-xs ${isCurrentUser ? 'text-blue-100' : 'text-slate-400'}`}>

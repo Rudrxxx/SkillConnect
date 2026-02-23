@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import connectDB from '@/mongo/db';
+import { connectDB } from '@/lib/db';
 import Job from '@/mongo/model/jobschema';
 
 // Define the context type explicitly
@@ -23,7 +23,7 @@ export async function GET(
 
     if (!job) {
       return NextResponse.json(
-        { success: false, message: 'Job not found' }, 
+        { success: false, message: 'Job not found' },
         { status: 404 }
       );
     }
@@ -32,7 +32,7 @@ export async function GET(
   } catch (error) {
     console.error('GET /api/job/edit/[jobId] error:', error);
     return NextResponse.json(
-      { success: false, message: 'Internal server error' }, 
+      { success: false, message: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -40,7 +40,7 @@ export async function GET(
 
 // PATCH /api/job/edit/[jobId]
 export async function PATCH(
-  req: NextRequest, 
+  req: NextRequest,
   context: RouteContext
 ) {
   try {
@@ -50,7 +50,7 @@ export async function PATCH(
 
     if (!userId) {
       return NextResponse.json(
-        { success: false, message: 'Unauthorized' }, 
+        { success: false, message: 'Unauthorized' },
         { status: 401 }
       );
     }
@@ -62,59 +62,65 @@ export async function PATCH(
 
     if (!job) {
       return NextResponse.json(
-        { success: false, message: 'Job not found' }, 
+        { success: false, message: 'Job not found' },
         { status: 404 }
       );
     }
 
     if (job.clientId !== userId) {
-      console.log('Forbidden: Not your job', { 
-        jobClientId: job.clientId, 
-        userId 
-      });
+      // Forbidden: Not your job
       return NextResponse.json(
-        { success: false, message: 'Forbidden: Not your job' }, 
+        { success: false, message: 'Forbidden: Not your job' },
         { status: 403 }
       );
     }
 
     if (['in-progress', 'cancelled', 'completed'].includes(job.status)) {
       return NextResponse.json(
-        { success: false, message: `${job.status} jobs cannot be edited.` }, 
+        { success: false, message: `${job.status} jobs cannot be edited.` },
         { status: 400 }
       );
     }
 
     const payload = await req.json();
     const updatableFields = [
-      'title', 
-      'description', 
-      'category', 
-      'budget', 
-      'deadline', 
-      'references', 
+      'title',
+      'description',
+      'category',
+      'budget',
+      'deadline',
+      'references',
       'resources'
     ];
 
     for (const field of updatableFields) {
       if (payload[field] !== undefined) {
-        job[field] = field === 'budget' 
-          ? parseFloat(payload[field]) 
-          : payload[field];
+        if (field === 'budget') {
+          const budgetValue = parseFloat(payload[field]);
+          if (isNaN(budgetValue) || budgetValue <= 0) {
+            return NextResponse.json(
+              { success: false, message: 'Invalid budget value' },
+              { status: 400 }
+            );
+          }
+          job[field] = budgetValue;
+        } else {
+          job[field] = payload[field];
+        }
       }
     }
 
     await job.save();
 
-    return NextResponse.json({ 
-      success: true, 
-      message: 'Job updated successfully', 
-      data: job 
+    return NextResponse.json({
+      success: true,
+      message: 'Job updated successfully',
+      data: job
     });
   } catch (error) {
     console.error('PATCH /api/job/edit/[jobId] error:', error);
     return NextResponse.json(
-      { success: false, message: 'Internal server error' }, 
+      { success: false, message: 'Internal server error' },
       { status: 500 }
     );
   }

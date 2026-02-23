@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import connectDB from '@/mongo/db';
+import { connectDB } from '@/lib/db';
 import UserData from '@/mongo/model/user';
 
 export async function POST(req: Request) {
@@ -12,38 +12,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Already registered' });
     }
 
-    if (body.role === 'client') {
-      await UserData.create({
+    const userData = {
       userId: body.userId,
       userImage: body.userImage,
       firstName: body.firstName,
-      lastName: body.lastName,
+      lastName: body.lastName || '',
       role: body.role,
-      bio: body.bio,
-      companyName: body.companyName ? body.companyName : "",
-      companyWebsite: body.companyWebsite ? body.companyWebsite : "",
+      bio: body.bio || '',
       reviews: [],
-    })
-    } 
+    };
 
-    if (body.role === 'freelancer') {
-      await UserData.create({
-        userId: body.userId,
-        userImage: body.userImage,
-        firstName: body.firstName,
-        lastName: body.lastName,
-        role: body.role,
-        bio: body.bio,
+    if (body.role === 'client') {
+      Object.assign(userData, {
+        companyName: body.companyName || '',
+        companyWebsite: body.companyWebsite || '',
+      });
+    } else if (body.role === 'freelancer') {
+      Object.assign(userData, {
         skills: Array.isArray(body.skills) ? body.skills : [],
         experienceLevel: body.experienceLevel || 'beginner',
         portfolio: Array.isArray(body.portfolio) ? body.portfolio : [],
-        reviews: [],
       });
     }
 
+    await UserData.create(userData);
     return NextResponse.json({ success: true });
+    
   } catch (err) {
     console.error('Registration error:', err);
-    return NextResponse.json({ success: false }, { status: 500 });
+    return NextResponse.json({ success: false, message: 'Registration failed' }, { status: 500 });
   }
 }

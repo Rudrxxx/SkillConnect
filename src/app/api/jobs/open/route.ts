@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import connectDB from '@/mongo/db';
+import { connectDB } from '@/lib/db';
 import Job from '@/mongo/model/jobschema';
 import UserData from '@/mongo/model/user';
 import { auth } from '@clerk/nextjs/server';
@@ -16,51 +16,71 @@ export async function GET() {
 
     await connectDB();
 
-    const user = await UserData.findOne({ userId });
-    if (!user || user.role !== 'freelancer') {
-      return NextResponse.json(
-        { success: false, message: 'Access denied: freelancers only.' },
-        { status: 403 }
-      );
-    }
-
-    // Fetch all open jobs with no assigned freelancer
-    const openJobs = await Job.find({
-      status: 'open',
-      freelancerId: { $exists: false },
-    }).sort({ createdAt: -1 });
-
-    // Fetch associated client data for each job
-    const jobsWithClientDetails = await Promise.all(
-      openJobs.map(async (job) => {
-        const client = await UserData.findOne({ userId: job.clientId }).select('firstName lastName userImage');
-
-        return {
-          _id: job._id,
-          jobId: job.jobId,
-          title: job.title,
-          description: job.description,
-          category: job.category,
-          budget: job.budget,
-          deadline: job.deadline,
-          status: job.status,
-          createdAt: job.createdAt,
-          updatedAt: job.updatedAt,
-
-          // Client details
+    // Use aggregation pipeline to avoid N+1 queries
+    const openJobsWithClients = await Job.aggregate([
+      {
+        $match: {
+          status: 'open',
+          freelancerId: { $exists: false }
+        }
+      },
+      {
+        $lookup: {
+          from: 'userdatas', // MongoDB collection name (lowercase + 's')
+          localField: 'clientId',
+          foreignField: 'userId',
+          as: 'clientData',
+          pipeline: [
+            {
+              $project: {
+                firstName: 1,
+                lastName: 1,
+                userImage: 1
+              }
+            }
+          ]
+        }
+      },
+      {
+        $unwind: {
+          path: '$clientData',
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $project: {
+          _id: 1,
+          jobId: 1,
+          title: 1,
+          description: 1,
+          category: 1,
+          budget: 1,
+          deadline: 1,
+          status: 1,
+          createdAt: 1,
+          updatedAt: 1,
           client: {
-            clientId: job.clientId,
-            name: `${client?.firstName || ''} ${client?.lastName || ''}`.trim(),
-            image: client?.userImage || '/default-avatar.png',
-          },
-        };
-      })
-    );
+            clientId: '$clientId',
+            name: {
+              $concat: [
+                { $ifNull: ['$clientData.firstName', ''] },
+                ' ',
+                { $ifNull: ['$clientData.lastName', ''] }
+              ]
+            },
+            image: { $ifNull: ['$clientData.userImage', '/default-avatar.png'] }
+          }
+        }
+      },
+      {
+        $sort: { createdAt: -1 }
+      }
+    ]);
 
     return NextResponse.json({
       success: true,
-      data: jobsWithClientDetails,
-      count: jobsWithClientDetails.length,
+      data: openJobsWithClients,
+      count: openJobsWithClients.length,
     });
   } catch (error) {
     console.error('Open jobs fetch error:', error);

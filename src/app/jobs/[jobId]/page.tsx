@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import Image from 'next/image';
-import ViewProposal from '@/components/jobs id comp/viewproposal'; 
+import ViewProposal from '@/components/jobs id comp/viewproposal';
 import BackButton from '@/components/backbutton';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
 import CalendarTodayIcon from '@mui/icons-material/CalendarToday';
@@ -117,7 +117,7 @@ export default function JobDetailsPage() {
       }
 
       const result = await res.json();
-      
+
       if (result.success) {
         setSuccessMessage(existingProposal ? 'Proposal updated successfully!' : 'Proposal submitted successfully!');
         setFailureMessage('');
@@ -190,19 +190,19 @@ export default function JobDetailsPage() {
 
     const fetchJob = async () => {
       try {
-        console.log('Fetching job with ID:', jobId); 
+        // Fetching job 
         const res = await fetch(`/api/job/${jobId}`, {
           cache: 'no-store',
         });
-        
-        console.log('Response status:', res.status); 
-        
+
+        // Response received 
+
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
-        
+
         const data = await res.json();
-        console.log('Response data:', data); 
+        // Response data received 
 
         if (!data.success || !data.data) {
           setError('Job not found');
@@ -224,7 +224,7 @@ export default function JobDetailsPage() {
   // Fixed useEffect - moved fetchProposal logic inside
   useEffect(() => {
     if (!job || !jobId) return;
-    
+
     const fetchProposal = async () => {
       try {
         const res = await fetch(`/api/proposal/check?jobId=${jobId}`);
@@ -275,7 +275,7 @@ export default function JobDetailsPage() {
           {/* Top Header Bar */}
           <div className="flex items-center justify-between h-16 border-b border-gray-100">
             <div className="flex items-center space-x-4">
-              <BackButton/>
+              <BackButton />
               <div className="flex items-center space-x-3">
                 <Image
                   src="https://res.cloudinary.com/dipugmopt/image/upload/v1753371311/ChatGPT_Image_Jul_24_2025_09_04_04_PM_odujhi.png"
@@ -290,7 +290,7 @@ export default function JobDetailsPage() {
                 </div>
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               <div className="flex items-center space-x-2 px-3 py-1 bg-blue-50 rounded-full">
                 <div className={`w-2 h-2 rounded-full ${job.status === 'open' ? 'bg-green-500' : 'bg-red-500'}`}></div>
@@ -311,7 +311,7 @@ export default function JobDetailsPage() {
                   <span className="text-sm font-medium">{job.category}</span>
                 </div>
               </div>
-              
+
               {job.clientId !== user?.id && job.client && (
                 <Link href={`/profile/${job.clientId}`}>
                   <div className="flex items-center space-x-3 bg-gray-50 hover:bg-gray-100 transition-colors p-4 rounded-xl border border-gray-200">
@@ -383,59 +383,59 @@ export default function JobDetailsPage() {
             </div>
 
             {/* References and Resources */}
-            {((Array.isArray(job.references) && job.references.length > 0) || 
+            {((Array.isArray(job.references) && job.references.length > 0) ||
               (Array.isArray(job.resources) && job.resources.length > 0)) && (
-              <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-                <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                  <LinkIcon className="text-blue-600" />
-                  Additional Resources
-                </h3>
-                
-                {Array.isArray(job.references) && job.references.length > 0 && (
-                  <div className="mb-6">
-                    <h4 className="font-medium text-gray-800 mb-3">Reference Links</h4>
-                    <div className="space-y-2">
-                      {job.references.map((url, idx) => (
-                        <a
-                          key={idx}
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors group"
-                        >
-                          <LinkIcon className="text-blue-600 flex-shrink-0" style={{ fontSize: 16 }} />
-                          <span className="text-blue-600 hover:text-blue-800 text-sm break-all group-hover:underline">
-                            {url}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <LinkIcon className="text-blue-600" />
+                    Additional Resources
+                  </h3>
 
-                {Array.isArray(job.resources) && job.resources.length > 0 && (
-                  <div>
-                    <h4 className="font-medium text-gray-800 mb-3">Resource Links</h4>
-                    <div className="space-y-2">
-                      {job.resources.map((url, idx) => (
-                        <a
-                          key={idx}
-                          href={url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="flex items-center gap-2 p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors group"
-                        >
-                          <LinkIcon className="text-green-600 flex-shrink-0" style={{ fontSize: 16 }} />
-                          <span className="text-green-600 hover:text-green-800 text-sm break-all group-hover:underline">
-                            {url}
-                          </span>
-                        </a>
-                      ))}
+                  {Array.isArray(job.references) && job.references.length > 0 && (
+                    <div className="mb-6">
+                      <h4 className="font-medium text-gray-800 mb-3">Reference Links</h4>
+                      <div className="space-y-2">
+                        {job.references.map((url, idx) => (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 p-3 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors group"
+                          >
+                            <LinkIcon className="text-blue-600 flex-shrink-0" style={{ fontSize: 16 }} />
+                            <span className="text-blue-600 hover:text-blue-800 text-sm break-all group-hover:underline">
+                              {url}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  )}
+
+                  {Array.isArray(job.resources) && job.resources.length > 0 && (
+                    <div>
+                      <h4 className="font-medium text-gray-800 mb-3">Resource Links</h4>
+                      <div className="space-y-2">
+                        {job.resources.map((url, idx) => (
+                          <a
+                            key={idx}
+                            href={url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="flex items-center gap-2 p-3 bg-green-50 hover:bg-green-100 rounded-lg transition-colors group"
+                          >
+                            <LinkIcon className="text-green-600 flex-shrink-0" style={{ fontSize: 16 }} />
+                            <span className="text-green-600 hover:text-green-800 text-sm break-all group-hover:underline">
+                              {url}
+                            </span>
+                          </a>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
             {/* Existing Proposal Display */}
             {existingProposal && !isJobOwner && (
@@ -478,10 +478,10 @@ export default function JobDetailsPage() {
                   <p className="text-gray-600 text-sm mb-4">
                     Submit your proposal to show interest in this project.
                   </p>
-                  
+
                   <Popover>
                     <PopoverTrigger asChild>
-                      <Button 
+                      <Button
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white"
                         disabled={isSubmitting}
                       >
@@ -519,7 +519,7 @@ export default function JobDetailsPage() {
                             placeholder="Explain why you're the best fit for this job..."
                           />
                         </div>
-                        
+
                         <div>
                           <label htmlFor="proposedAmount" className="block text-sm font-medium mb-1">
                             Proposed Amount ($) <span className="text-red-500">*</span>
@@ -536,7 +536,7 @@ export default function JobDetailsPage() {
                             placeholder="Enter your proposed amount"
                           />
                         </div>
-                        
+
                         <div>
                           <label htmlFor="estimatedDays" className="block text-sm font-medium mb-1">
                             Estimated Days to Complete <span className="text-red-500">*</span>
@@ -552,10 +552,10 @@ export default function JobDetailsPage() {
                             placeholder="Enter estimated days"
                           />
                         </div>
-                        
+
                         <div className='flex flex-row items-center justify-center gap-2 w-full'>
-                          <Button 
-                            type="submit" 
+                          <Button
+                            type="submit"
                             className="flex-1 bg-blue-600 text-white hover:bg-blue-700"
                             disabled={isSubmitting}
                           >
@@ -574,7 +574,7 @@ export default function JobDetailsPage() {
                           )}
                         </div>
                       </form>
-                      
+
                       <p className="text-xs text-gray-500 mt-3">
                         You can only submit one proposal per job. You can edit or delete it anytime.
                       </p>
@@ -589,11 +589,10 @@ export default function JobDetailsPage() {
                 <div className="space-y-3">
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-gray-600">Status</span>
-                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                      job.status === 'open' 
-                        ? 'bg-green-100 text-green-800' 
+                    <span className={`px-2 py-1 rounded-full text-xs font-medium ${job.status === 'open'
+                        ? 'bg-green-100 text-green-800'
                         : 'bg-red-100 text-red-800'
-                    }`}>
+                      }`}>
                       {job.status.charAt(0).toUpperCase() + job.status.slice(1)}
                     </span>
                   </div>

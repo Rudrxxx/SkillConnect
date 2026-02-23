@@ -14,11 +14,11 @@ interface IPortfolio {
 }
 
 interface IUserData extends Document {
-  userId: string;               
-  userImage: string;             
+  userId: string;
+  userImage: string;
   firstName: string;
   lastName?: string;
-  role: 'freelancer' | 'client'; 
+  role: 'freelancer' | 'client';
   bio?: string;
 
   // Freelancer fields
@@ -28,7 +28,7 @@ interface IUserData extends Document {
   portfolio?: IPortfolio[];
 
   // Client fields
-  companyName?: string;  
+  companyName?: string;
   companyWebsite?: string;
 
   // Shared activity fields
@@ -88,10 +88,10 @@ const userSchema = new Schema<IUserData>(
 
     ratings: { type: Number, default: 0 },
 
-    reviews: [{ type: String , unique: true}],
+    reviews: { type: [String], default: [] },
   },
   {
-    timestamps: true, 
+    timestamps: true,
   }
 );
 

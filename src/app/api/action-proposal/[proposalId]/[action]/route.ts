@@ -8,7 +8,7 @@ export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ proposalId: string; action: string }> }
 ) {
-  
+
   try {
     // Await the params before destructuring
     const { proposalId, action } = await context.params;
@@ -29,41 +29,41 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Invalid action' }, { status: 400 });
     }
 
-    
+
     const job = await Job.findOne({ jobId, clientId: userId });
-    
+
     if (!job) {
-      console.log('Error: Job not found or unauthorized');
+      // Error: Job not found or unauthorized
       return NextResponse.json({ success: false, message: 'Unauthorized or job not found' }, { status: 403 });
     }
-    
+
     // Check if this proposal is already accepted
     if (job.status === 'in-progress' && job.acceptedProposalId === proposalId && action === 'accept') {
-      
+
       return NextResponse.json({
         success: true,
         message: 'Proposal already accepted successfully.',
       });
     }
-    
+
     if (job.status !== 'open') {
 
-      const message = job.status === 'in-progress' 
-        ? 'Job is already in progress - proposal has been accepted' 
+      const message = job.status === 'in-progress'
+        ? 'Job is already in progress - proposal has been accepted'
         : 'Job is not open for proposals';
       return NextResponse.json({ success: false, message }, { status: 400 });
     }
 
     if (job.acceptedProposalId) {
-      
+
       return NextResponse.json({ success: false, message: 'Job already has an accepted proposal' }, { status: 400 });
     }
-    
+
     const proposal = await Proposal.findOne({ proposalId });
-    
-    
+
+
     if (!proposal) {
-      
+
       return NextResponse.json({ success: false, message: 'Proposal not found' }, { status: 404 });
     }
 
@@ -80,7 +80,7 @@ export async function PATCH(
       // Add job to client's in progress jobs
       await User.findOneAndUpdate(
         { userId: job.clientId },
-        { $push: {jobsInProgress: job.jobId } }
+        { $push: { jobsInProgress: job.jobId } }
       );
 
 
@@ -92,23 +92,23 @@ export async function PATCH(
 
       // Update proposal status to accepted
       await Proposal.findOneAndUpdate(
-        { proposalId: proposal.proposalId }, 
+        { proposalId: proposal.proposalId },
         { status: 'accepted' }
       );
 
       // Optionally: Reject all other proposals for this job
       await Proposal.updateMany(
-        { 
-          jobId: job.jobId, 
-          proposalId: { $ne: proposalId }, 
-          status: 'pending' 
+        {
+          jobId: job.jobId,
+          proposalId: { $ne: proposalId },
+          status: 'pending'
         },
         { status: 'rejected' }
       );
 
     } else if (action === 'reject') {
       await Proposal.findOneAndUpdate(
-        { proposalId: proposal.proposalId }, 
+        { proposalId: proposal.proposalId },
         { status: 'rejected' }
       );
     }

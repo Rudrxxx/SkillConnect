@@ -5,7 +5,14 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider, ThemeScript } from "@/components/theme-provider";
 import ScrollToTop from "@/components/ScrollToTop";
-import { connectDB } from "@/lib/db";
+import '@/lib/env'; // Validate environment variables
+
+// Initialize database on server startup
+if (typeof window === 'undefined') {
+  import('@/lib/db').then(({ connectDB }) => {
+    connectDB().catch(console.error);
+  });
+}
 
 type GlobalWithPackage = typeof globalThis & { packageName?: string };
 
@@ -39,7 +46,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  void connectDB();
+  // Database connection is handled in individual API routes
 
   return (
     <ClerkProvider publishableKey={process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY}>

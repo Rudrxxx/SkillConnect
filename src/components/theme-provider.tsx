@@ -82,7 +82,7 @@ export function ThemeProvider({ defaultTheme = "light", children }: { defaultThe
     root.classList.add(currentResolved);
 
     // Debug log
-    console.log("Theme applied:", currentResolved, "Classes:", root.classList.toString());
+    // Theme applied
   }, [theme, mounted]);
 
   const setTheme = (t: Theme) => {

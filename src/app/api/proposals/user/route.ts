@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
-import connectDB from '@/mongo/db';
+import { connectDB } from '@/lib/db';
 import Proposal from '@/mongo/model/proposalschema';
 import Job from '@/mongo/model/jobschema';
 

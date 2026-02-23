@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import connectDB from "@/mongo/db";
+import { connectDB } from "@/lib/db";
 import UserData from "@/mongo/model/user";
 
 export async function GET() {

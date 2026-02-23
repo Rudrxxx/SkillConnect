@@ -1,5 +1,7 @@
 'use client';
 
+import { LOGO_URL } from '@/lib/constants';
+
 import { useEffect, useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
@@ -81,7 +83,7 @@ export default function OpenJobsPage() {
     setFilteredJobs(filtered);
   }, [searchQuery, categoryFilter, jobs]);
 
- 
+
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -90,10 +92,10 @@ export default function OpenJobsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center space-x-4">
-              <BackButton/>
+              <BackButton />
               <div className="flex items-center space-x-3">
                 <Image
-                  src="https://res.cloudinary.com/dipugmopt/image/upload/v1753371311/ChatGPT_Image_Jul_24_2025_09_04_04_PM_odujhi.png"
+                  src={LOGO_URL}
                   alt="SkillConnect Logo"
                   width={40}
                   height={40}
@@ -105,7 +107,7 @@ export default function OpenJobsPage() {
                 </div>
               </div>
             </div>
-            
+
             <div className="flex items-center space-x-4">
               <div className="hidden sm:flex items-center space-x-2 text-sm text-gray-600">
                 <WorkOutlineIcon className="text-blue-600" style={{ fontSize: 18 }} />
@@ -261,7 +263,7 @@ export default function OpenJobsPage() {
                     {job.category}
                   </span>
                 </div>
-                
+
                 <p className="text-gray-600 text-sm line-clamp-3 mb-6 leading-relaxed">
                   {job.description}
                 </p>
@@ -278,7 +280,7 @@ export default function OpenJobsPage() {
                       <span>{new Date(job.deadline).toLocaleDateString()}</span>
                     </div>
                   </div>
-                  
+
                   <button
                     onClick={() => router.push(`/jobs/${job.jobId}`)}
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-3 rounded-lg text-sm font-semibold transition-all duration-200 shadow-sm hover:shadow-md"

@@ -1,7 +1,7 @@
 // src/app/api/user/report/route.ts
 import { NextResponse } from "next/server";
-import connectDB from "@/mongo/db";
-import Report from "@/mongo/model/repotschema";
+import { connectDB } from "@/lib/db";
+import Report from "@/mongo/model/reportschema";
 import Job from "@/mongo/model/jobschema"; // 🔹 make sure you have this
 import { v4 as uuidv4 } from "uuid";
 
@@ -19,7 +19,7 @@ export async function POST(req: Request) {
 
     // Check if user has 5 or more reports
     const existingReports = await Report.countDocuments({ reportedId });
-    
+
     if (existingReports >= 4) {
       // This will be the 5th report, ban the user
       try {

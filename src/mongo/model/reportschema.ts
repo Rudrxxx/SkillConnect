@@ -1,4 +1,4 @@
-// src/chatmongo/model/report.ts
+// src/mongo/model/reportschema.ts
 import mongoose, { Schema, Document } from "mongoose";
 
 
@@ -7,18 +7,18 @@ export interface IReport extends Document {
     reporterId: string; // who reported
     reportedId: string; // who was reported
     reason: string;
-    jobId: string;  
+    jobId: string;
     timestamp: Date;
 }
 
 const ReportSchema: Schema = new Schema({
-    reportId:{ type: String, required: true, unique: true },
+    reportId: { type: String, required: true, unique: true },
     reporterId: { type: String, required: true },
     reportedId: { type: String, required: true },
     reason: { type: String, required: true },
-    jobId: { type: String, required: true , unique: true},  
+    jobId: { type: String, required: true },
     timestamp: { type: Date, default: Date.now },
 });
 
 export default mongoose.models.Report ||
-  mongoose.model<IReport>("Report", ReportSchema);
+    mongoose.model<IReport>("Report", ReportSchema);

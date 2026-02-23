@@ -6,7 +6,14 @@
     "dev": "bun run next dev",
     "build": "bun run next build",
     "start": "bun run next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "type-check": "tsc --noEmit",
+    "backup:create": "bun run src/lib/backup.ts create",
+    "backup:restore": "bun run src/lib/backup.ts restore",
+    "db:indexes": "bun run src/lib/indexes.ts",
+    "health": "curl http://localhost:3000/api/health",
+    "prod:build": "bun run type-check && bun run build",
+    "prod:start": "NODE_ENV=production bun run start"
   },
   "dependencies": {
     "@clerk/clerk-js": "^5.69.2",
@@ -36,7 +43,8 @@
     "socket.io": "^4.8.1",
     "socket.io-client": "^4.8.1",
     "tailwind-merge": "^3.3.1",
-    "uuid": "^11.1.0"
+    "uuid": "^11.1.0",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

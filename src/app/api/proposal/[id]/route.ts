@@ -3,7 +3,7 @@ import { auth } from '@clerk/nextjs/server';
 import Proposal from '@/mongo/model/proposalschema';
 import Job from '@/mongo/model/jobschema';
 import User from '@/mongo/model/user';
-import connectDB from '@/mongo/db';
+import { connectDB } from '@/lib/db';
 
 // --- Update proposal---
 export async function PUT(
