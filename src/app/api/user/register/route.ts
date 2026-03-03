@@ -1,10 +1,28 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import UserData from '@/mongo/model/user';
+import { schemas } from '@/lib/validation';
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+
+    // Validate with Zod
+    const result = schemas.userRegister.safeParse(body);
+    if (!result.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Validation failed',
+          errors: result.error.errors.map((e) => ({
+            field: e.path.join('.'),
+            message: e.message,
+          })),
+        },
+        { status: 400 }
+      );
+    }
+
     await connectDB();
 
     const exists = await UserData.findOne({ userId: body.userId });
@@ -12,7 +30,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, message: 'Already registered' });
     }
 
-    const userData = {
+    const userData: Record<string, unknown> = {
       userId: body.userId,
       userImage: body.userImage,
       firstName: body.firstName,

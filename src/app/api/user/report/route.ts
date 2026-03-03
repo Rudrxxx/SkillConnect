@@ -1,5 +1,6 @@
 // src/app/api/user/report/route.ts
 import { NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { connectDB } from "@/lib/db";
 import Report from "@/mongo/model/reportschema";
 import Job from "@/mongo/model/jobschema"; // 🔹 make sure you have this
@@ -7,6 +8,14 @@ import { v4 as uuidv4 } from "uuid";
 
 export async function POST(req: Request) {
   try {
+    const { userId } = await auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: "Unauthorized" },
+        { status: 401 }
+      );
+    }
+
     await connectDB();
     const { reporterId, reportedId, reason, jobId } = await req.json();
 
@@ -23,8 +32,8 @@ export async function POST(req: Request) {
     if (existingReports >= 4) {
       // This will be the 5th report, ban the user
       try {
-        await fetch(`${process.env.CLERK_API_BASE}/v1/users/${reportedId}`, {
-          method: 'POST',
+        await fetch(`https://api.clerk.com/v1/users/${reportedId}`, {
+          method: 'PATCH',
           headers: {
             'Authorization': `Bearer ${process.env.CLERK_SECRET_KEY}`,
             'Content-Type': 'application/json',
