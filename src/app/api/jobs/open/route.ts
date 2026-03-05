@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/lib/db';
 import Job from '@/mongo/model/jobschema';
-import UserData from '@/mongo/model/user';
 import { auth } from '@clerk/nextjs/server';
 
 export async function GET() {
@@ -20,8 +19,10 @@ export async function GET() {
     const openJobsWithClients = await Job.aggregate([
       {
         $match: {
-          status: 'open',
-          freelancerId: { $exists: false }
+          $and: [
+            { status: 'open' },
+            { $or: [{ freelancerId: { $exists: false } }, { freelancerId: null }] }
+          ]
         }
       },
       {

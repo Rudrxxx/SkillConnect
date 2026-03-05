@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { connectDB } from "@/lib/db";
 import Job from "@/mongo/model/jobschema";
+import UserData from "@/mongo/model/user";
 
 // PATCH /api/job/[jobId]/cancel
 export async function PATCH(
@@ -33,6 +34,19 @@ export async function PATCH(
 
     job.status = "cancelled";
     await job.save();
+
+    // Clean up user references
+    await UserData.updateOne(
+      { userId: job.clientId },
+      { $pull: { jobsPosted: jobId, jobsInProgress: jobId } }
+    );
+
+    if (job.freelancerId) {
+      await UserData.updateOne(
+        { userId: job.freelancerId },
+        { $pull: { jobsInProgress: jobId } }
+      );
+    }
 
     return NextResponse.json({ success: true, message: "Job cancelled successfully", data: job });
   } catch (error) {
