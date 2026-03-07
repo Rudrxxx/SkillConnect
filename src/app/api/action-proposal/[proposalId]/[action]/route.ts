@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@clerk/nextjs/server';
+import { connectDB } from '@/lib/db';
 import Job from '@/mongo/model/jobschema';
 import Proposal from '@/mongo/model/proposalschema';
 import User from '@/mongo/model/user';
@@ -18,6 +19,7 @@ export async function PATCH(
       return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
     }
 
+    await connectDB();
     const url = new URL(req.url);
     const jobId = url.searchParams.get('jobId');
 

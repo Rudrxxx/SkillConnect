@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
     return ApiErrorHandler.success(newProposal, 'Proposal submitted successfully');
     
   } catch (error) {
-    logger.apiError('/api/proposal', error as Error, userId);
+    logger.apiError('/api/proposal', error as Error, undefined);
     return ApiErrorHandler.internalError('Proposal submission failed');
   }
 }
