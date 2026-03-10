@@ -1,9 +1,10 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import { useEffect, useState, FormEvent, useRef } from "react";
+import { useEffect, useState, useRef, useCallback, FormEvent } from "react";
 import { UserButton, useUser } from "@clerk/nextjs";
 import BackButton from "@/components/backbutton";
+import { io, Socket } from "socket.io-client";
 
 interface Message {
   _id?: string;
@@ -21,7 +22,10 @@ export default function RoomPage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [isConnected, setIsConnected] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const socketRef = useRef<Socket | null>(null);
+  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Auto scroll to bottom when new messages arrive
   const scrollToBottom = () => {
@@ -32,24 +36,74 @@ export default function RoomPage() {
     scrollToBottom();
   }, [messages]);
 
-  // Removed Socket.IO realtime connection
-
-  // Load initial messages from API
-  useEffect(() => {
-    if (roomId) {
-      fetch(`/api/room/${roomId}`)
-        .then((res) => res.json())
-        .then((data) => {
-          // Fetched room data
-          setMessages(data?.messages || []);
-          setLoading(false);
-        })
-        .catch((error) => {
-          console.error("Error fetching messages:", error);
-          setLoading(false);
-        });
+  // Fetch messages from API (used for initial load and polling fallback)
+  const fetchMessages = useCallback(async () => {
+    if (!roomId) return;
+    try {
+      const res = await fetch(`/api/room/${roomId}`);
+      const data = await res.json();
+      if (data?.messages) {
+        setMessages(data.messages);
+      }
+    } catch (error) {
+      console.error("Error fetching messages:", error);
     }
   }, [roomId]);
+
+  // Socket.IO connection + polling fallback
+  useEffect(() => {
+    if (!roomId || !user?.id) return;
+
+    // Initial load
+    fetchMessages().then(() => setLoading(false));
+
+    // Connect to Socket.IO server
+    const socketUrl = process.env.NEXT_PUBLIC_APP_URL || window.location.origin;
+    const socket = io(socketUrl, {
+      transports: ["websocket", "polling"],
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000,
+    });
+    socketRef.current = socket;
+
+    socket.on("connect", () => {
+      setIsConnected(true);
+      socket.emit("join-room", roomId);
+    });
+
+    socket.on("disconnect", () => {
+      setIsConnected(false);
+    });
+
+    socket.on("new-message", (msg: Message) => {
+      setMessages((prev) => {
+        // Deduplicate: skip if we already have this message by _id or exact content+timestamp
+        const isDuplicate = prev.some(
+          (m) =>
+            (m._id && m._id === msg._id) ||
+            (m.senderId === msg.senderId &&
+              m.message === msg.message &&
+              m.timestamp === msg.timestamp)
+        );
+        if (isDuplicate) return prev;
+        return [...prev, msg];
+      });
+    });
+
+    // Polling fallback every 3 seconds
+    pollingRef.current = setInterval(() => {
+      fetchMessages();
+    }, 3000);
+
+    return () => {
+      socket.disconnect();
+      socketRef.current = null;
+      if (pollingRef.current) {
+        clearInterval(pollingRef.current);
+        pollingRef.current = null;
+      }
+    };
+  }, [roomId, user?.id, fetchMessages]);
 
   const handleSendMessage = async (e: FormEvent) => {
     e.preventDefault();
@@ -73,6 +127,11 @@ export default function RoomPage() {
       message: messageData.message,
       timestamp: messageData.timestamp
     }]);
+
+    // Emit via Socket.IO for real-time broadcast
+    if (socketRef.current?.connected) {
+      socketRef.current.emit("send-message", messageData);
+    }
 
     // Also save to database via API
     try {
@@ -144,8 +203,10 @@ export default function RoomPage() {
                   </div>
                 </div>
                 <div className="flex items-center space-x-2 mt-2">
-                  <div className="w-2 h-2 rounded-full bg-slate-300"></div>
-                  <span className="text-xs font-medium text-slate-500">Offline</span>
+                  <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-green-500' : 'bg-slate-300'}`}></div>
+                  <span className={`text-xs font-medium ${isConnected ? 'text-green-600' : 'text-slate-500'}`}>
+                    {isConnected ? 'Online' : 'Offline'}
+                  </span>
                 </div>
               </div>
             </div>
