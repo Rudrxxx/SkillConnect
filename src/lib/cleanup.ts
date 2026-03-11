@@ -6,6 +6,7 @@ async function cleanupDatabase() {
     await connectDB();
     
     const db = mongoose.connection.db;
+    if (!db) throw new Error('Database connection not established');
     
     // Drop problematic indexes
     try {

@@ -6,6 +6,7 @@ export async function createIndexes() {
     await connectDB();
     
     const db = mongoose.connection.db;
+    if (!db) throw new Error('Database connection not established');
     
     // User indexes
     await db.collection('userdatas').createIndex({ userId: 1 }, { unique: true });

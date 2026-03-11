@@ -4,9 +4,13 @@
   "version": "1.0.0",
   "description": "Quick access to SkillConnect. Connect clients and freelancers instantly.",
   "permissions": ["tabs"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
   "action": {
     "default_popup": "popup.html",
     "default_title": "SkillConnect"
   }
- 
 }
