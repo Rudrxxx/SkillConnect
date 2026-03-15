@@ -5,22 +5,22 @@ export interface ApiError {
   error: {
     code: string;
     message: string;
-    details?: any;
+    details?: unknown;
   };
   timestamp: string;
 }
 
-export interface ApiSuccess<T = any> {
+export interface ApiSuccess<T = unknown> {
   success: true;
   data: T;
   message?: string;
   timestamp: string;
 }
 
-export type ApiResponse<T = any> = ApiSuccess<T> | ApiError;
+export type ApiResponse<T = unknown> = ApiSuccess<T> | ApiError;
 
 export class ApiErrorHandler {
-  static badRequest(message: string, details?: any): NextResponse<ApiError> {
+  static badRequest(message: string, details?: unknown): NextResponse<ApiError> {
     return NextResponse.json({
       success: false,
       error: {
@@ -76,7 +76,7 @@ export class ApiErrorHandler {
     }, { status: 409 });
   }
 
-  static internalError(message = 'Internal server error', details?: any): NextResponse<ApiError> {
+  static internalError(message = 'Internal server error', details?: unknown): NextResponse<ApiError> {
     return NextResponse.json({
       success: false,
       error: {

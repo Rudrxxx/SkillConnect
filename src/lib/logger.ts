@@ -4,7 +4,7 @@ interface LogEntry {
   timestamp: string;
   userId?: string;
   requestId?: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 class Logger {
@@ -23,15 +23,15 @@ class Logger {
     }
   }
   
-  info(message: string, metadata?: Record<string, any>) {
+  info(message: string, metadata?: Record<string, unknown>) {
     this.log({ level: 'info', message, timestamp: '', metadata });
   }
   
-  warn(message: string, metadata?: Record<string, any>) {
+  warn(message: string, metadata?: Record<string, unknown>) {
     this.log({ level: 'warn', message, timestamp: '', metadata });
   }
   
-  error(message: string, error?: Error, metadata?: Record<string, any>) {
+  error(message: string, error?: Error, metadata?: Record<string, unknown>) {
     this.log({
       level: 'error',
       message,
@@ -51,7 +51,7 @@ class Logger {
     endpoint: string,
     error: Error,
     userId?: string,
-    requestData?: any
+    requestData?: unknown
   ) {
     this.error(`API Error: ${endpoint}`, error, {
       userId,
