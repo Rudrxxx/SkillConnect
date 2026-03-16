@@ -6,6 +6,7 @@ async function resetDatabase() {
     await connectDB();
     
     const db = mongoose.connection.db;
+    if (!db) throw new Error('Database connection not established');
     
     // Drop entire database to start fresh
     await db.dropDatabase();

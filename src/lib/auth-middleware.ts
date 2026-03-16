@@ -6,10 +6,10 @@ import { connectDB } from './db';
 
 export interface AuthContext {
   userId: string;
-  user?: any;
+  user?: Record<string, unknown>;
 }
 
-export async function requireAuth(req: NextRequest): Promise<
+export async function requireAuth(_req: NextRequest): Promise<
   { success: true; context: AuthContext } | 
   { success: false; response: Response }
 > {
@@ -27,7 +27,7 @@ export async function requireAuth(req: NextRequest): Promise<
       success: true,
       context: { userId }
     };
-  } catch (error) {
+  } catch {
     return {
       success: false,
       response: ApiErrorHandler.unauthorized('Invalid authentication')
@@ -36,13 +36,13 @@ export async function requireAuth(req: NextRequest): Promise<
 }
 
 export async function requireRole(
-  req: NextRequest, 
+  _req: NextRequest, 
   requiredRole: 'client' | 'freelancer'
 ): Promise<
-  { success: true; context: AuthContext & { user: any } } | 
+  { success: true; context: AuthContext & { user: Record<string, unknown> } } | 
   { success: false; response: Response }
 > {
-  const authResult = await requireAuth(req);
+  const authResult = await requireAuth(_req);
   if (!authResult.success) {
     return authResult;
   }
@@ -68,7 +68,7 @@ export async function requireRole(
         user
       }
     };
-  } catch (error) {
+  } catch {
     return {
       success: false,
       response: ApiErrorHandler.internalError('Role verification failed')

@@ -12,7 +12,7 @@ async function cleanupDatabase() {
     try {
       await db.collection('userdatas').dropIndex('reviews_1');
       console.log('✅ Dropped reviews index');
-    } catch (e) {
+    } catch {
       console.log('ℹ️ Reviews index not found or already dropped');
     }
     
@@ -20,7 +20,7 @@ async function cleanupDatabase() {
     try {
       await db.collection('userdatas').drop();
       console.log('✅ Dropped userdatas collection');
-    } catch (e) {
+    } catch {
       console.log('ℹ️ Collection not found or already dropped');
     }
     
