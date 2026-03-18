@@ -44,7 +44,7 @@ export async function validateFile(
     }
     
     return { valid: true, file };
-  } catch (error) {
+  } catch {
     return { valid: false, error: 'File validation failed' };
   }
 }
