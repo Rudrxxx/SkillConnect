@@ -21,8 +21,6 @@ interface HealthStatus {
 }
 
 export async function GET(): Promise<NextResponse<HealthStatus>> {
-  const startTime = Date.now();
-  
   try {
     // Check database connection
     const dbStart = Date.now();
@@ -61,7 +59,7 @@ export async function GET(): Promise<NextResponse<HealthStatus>> {
     const statusCode = healthStatus.status === 'healthy' ? 200 : 503;
     return NextResponse.json(healthStatus, { status: statusCode });
     
-  } catch (error) {
+  } catch {
     const healthStatus: HealthStatus = {
       status: 'unhealthy',
       timestamp: new Date().toISOString(),
