@@ -40,6 +40,11 @@ export default function OnboardingPage() {
   const handleSubmit = async () => {
     if (!user) return;
 
+    if (!role) {
+      setAlertMessage('Please select a role.');
+      return;
+    }
+
     if (!firstName.trim()) {
       setAlertMessage('First name is required.');
       return;
@@ -77,8 +82,8 @@ export default function OnboardingPage() {
       experienceLevel: role === 'freelancer' ? experienceLevel : undefined,
       portfolio: role === 'freelancer' ? portfolio : undefined,
       // Client fields
-      companyName: role === 'client' ? companyName.trim() : undefined,
-      companyWebsite: role === 'client' ? companyWebsite.trim() : undefined,
+      companyName: role === 'client' && companyName.trim() ? companyName.trim() : undefined,
+      companyWebsite: role === 'client' && companyWebsite.trim() ? companyWebsite.trim() : undefined,
     };
 
     try {
