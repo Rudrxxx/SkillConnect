@@ -1,4 +1,7 @@
 document.getElementById("openApp").addEventListener("click", () => {
-  chrome.tabs.create({ url: "https://skillconnect.vercel.app/" });
-  
+  chrome.tabs.create({ url: "https://skill-connect-fnoo.vercel.app/" });
+});
+
+document.getElementById("openDashboard").addEventListener("click", () => {
+  chrome.tabs.create({ url: "https://skill-connect-fnoo.vercel.app/select" });
 });

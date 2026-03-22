@@ -47,3 +47,20 @@ button:hover {
   color: #777;
   margin-top: 6px;
 }
+
+.logo-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.logo-row img { border-radius: 6px; }
+button.secondary {
+  background: #e8eaf6;
+  color: #3949ab;
+}
+button.secondary:hover {
+  background: #c5cae9;
+  transform: scale(1.02);
+}
