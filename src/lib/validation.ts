@@ -5,11 +5,11 @@ import { ApiErrorHandler } from './api-response';
 // Common validation schemas
 export const schemas = {
   jobCreate: z.object({
-    title: z.string().min(5).max(100),
-    description: z.string().min(20).max(2000),
-    category: z.string().min(2).max(50),
+    title: z.string().min(3, 'Title must be at least 3 characters').max(100),
+    description: z.string().min(10, 'Description must be at least 10 characters').max(2000),
+    category: z.string().min(2, 'Category is required').max(50),
     budget: z.number().positive().max(1000000),
-    deadline: z.string().datetime(),
+    deadline: z.string().min(1, 'Deadline is required'),
     references: z.array(z.string().url()).optional(),
     resources: z.array(z.string().url()).optional(),
   }),
