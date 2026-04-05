@@ -86,6 +86,7 @@ export default function EditJobPage() {
         body: JSON.stringify({
           ...form,
           budget: parseFloat(form.budget),
+          deadline: form.deadline ? new Date(form.deadline).toISOString() : '',
         }),
       });
 
@@ -93,7 +94,8 @@ export default function EditJobPage() {
       if (result.success) {
         router.push('/dashboard/client');
       } else {
-        setMessage(result.message || 'Failed to update job.');
+        const fieldErrors = result.error?.details?.map((e: {field: string, message: string}) => `${e.field}: ${e.message}`).join(', ');
+        setMessage(fieldErrors || result.error?.message || result.message || 'Failed to update job.');
       }
     } catch {
       setMessage('Server error.');
