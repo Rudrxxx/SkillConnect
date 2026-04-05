@@ -59,6 +59,7 @@ export default function CreateJobPage() {
         body: JSON.stringify({
           ...form,
           budget: parseFloat(form.budget),
+          deadline: form.deadline ? new Date(form.deadline).toISOString() : '',
         }),
       });
 
@@ -67,7 +68,8 @@ export default function CreateJobPage() {
       if (result.success) {
         router.push('/dashboard/client'); // or jobs/list if needed
       } else {
-        setMessage(result.message || 'Failed to create job.');
+        const fieldErrors = result.error?.details?.map((e: {field: string, message: string}) => `${e.field}: ${e.message}`).join(', ');
+        setMessage(fieldErrors || result.error?.message || result.message || 'Failed to create job.');
       }
     } catch (err) {
       console.error(err);
